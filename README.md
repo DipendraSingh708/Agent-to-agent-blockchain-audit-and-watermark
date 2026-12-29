@@ -6,6 +6,14 @@ A2A Audit follows a purchase from a buyer to a supplier and a carrier. Three sof
 
 ## Quick start
 
+### Browser edition
+
+Open **Overview → Play walkthrough** to follow one saved order. Choose **Simulate 24 orders** to generate a new supplier ID and verify signed receipts in your browser. Use **Download results** before refreshing to keep a copy.
+
+The web edition uses in-memory software roles and Web Crypto. Its new simulations never submit Ethereum transactions. The Ganache and Besu selections show saved test-chain summaries. **Datasets** lets you change the delivery deadline and explore recorded watermark trials. **Tests** checks summary consistency. Use the desktop edition to start a live blockchain experiment.
+
+The static [website files](site/) need no build process. To preview locally, serve the site with `python -m http.server 8000 --bind 127.0.0.1 --directory site` from the repository root and visit [the preview](http://127.0.0.1:8000/).
+
 ### A2A Audit 1.1 for Windows
 
 If you have the packaged Windows application, launch `A2A-Audit.exe`, keep its window open and visit [the local dashboard](http://127.0.0.1:8781/). The bundled application stores datasets and results in separate folders.
@@ -65,6 +73,7 @@ The local agents use simulated quotes and deadlines. The watermark is an eight-b
 
 | Location | Contents |
 | --- | --- |
+| [site/](site/) | Interactive browser simulation and curated experiment summaries |
 | [desktop/](desktop/) | Local application, agents, smart contracts, data checks and regression tests |
 | [dataset/](dataset/) | Dataset sources and preparation notes |
 | [prototype6/](prototype6/) | Historical experiment notes and evaluation reports |
