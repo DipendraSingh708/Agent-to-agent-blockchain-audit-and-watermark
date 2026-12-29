@@ -1,18 +1,24 @@
 # Blockchain-Based Auditing and Watermark Recovery for Agent-to-Agent Workflows
 
+**[Launch A2A Audit ↗](https://dipendrasingh708.github.io/Agent-to-agent-blockchain-audit-and-watermark/)** · [Explore datasets](https://dipendrasingh708.github.io/Agent-to-agent-blockchain-audit-and-watermark/#datasets) · [Run browser checks](https://dipendrasingh708.github.io/Agent-to-agent-blockchain-audit-and-watermark/#tests)
+
 A2A Audit follows a purchase from a buyer to a supplier and a carrier. Three software agents agree on deadlines, sign receipts and check whether the supplier can still request shipping after the buyer withdraws permission. A watermark in the ordering of the supplier’s actions helps identify the supplier when some plans go missing.
 
 [Desktop source](desktop/) · [How it works](#how-it-works) · [Recorded results](#recorded-results) · [Dataset notes](dataset/README.md)
+
+[![Browser dashboard with the three-agent order journey, audit checks and recovery slider](docs/browser-edition.png)](https://dipendrasingh708.github.io/Agent-to-agent-blockchain-audit-and-watermark/)
 
 ## Quick start
 
 ### Browser edition
 
-Open **Overview → Play walkthrough** to follow one saved order. Choose **Simulate 24 orders** to generate a new supplier ID and verify signed receipts in your browser. Use **Download results** before refreshing to keep a copy.
+On the [live website](https://dipendrasingh708.github.io/Agent-to-agent-blockchain-audit-and-watermark/), choose **Overview → Play walkthrough** to follow one saved order. Choose **Simulate 24 orders** to generate a new supplier ID and verify signed receipts in your browser. Use **Download results** before refreshing to keep a copy.
 
 The web edition uses in-memory software roles and Web Crypto. Its new simulations never submit Ethereum transactions. The Ganache and Besu selections show saved test-chain summaries. **Datasets** lets you change the delivery deadline and explore recorded watermark trials. **Tests** checks summary consistency. Use the desktop edition to start a live blockchain experiment.
 
 The static [website files](site/) need no build process. To preview locally, serve the site with `python -m http.server 8000 --bind 127.0.0.1 --directory site` from the repository root and visit [the preview](http://127.0.0.1:8000/).
+
+GitHub Pages serves the root of the `gh-pages` branch. When publishing an update, copy the contents of `site/` to that branch and keep its `.nojekyll` file.
 
 ### A2A Audit 1.1 for Windows
 
@@ -25,7 +31,7 @@ If you have the packaged Windows application, launch `A2A-Audit.exe`, keep its w
 
 ### Run from source
 
-The [desktop setup guide](desktop/README.md) describes Node.js, the prepared data directory and optional Besu configuration. The code and synthetic test cases are included here. The Windows runtime bundle and full input datasets are distributed separately.
+The [desktop setup guide](desktop/README.md) describes Node.js, the prepared data directory and optional Besu configuration. The code and synthetic test cases are included here. The Windows runtime bundle and full input datasets are excluded from this repository.
 
 To verify the included anonymized benchmark cases with Node.js, run this command from the repository root.
 
@@ -77,6 +83,6 @@ The local agents use simulated quotes and deadlines. The watermark is an eight-b
 | [desktop/](desktop/) | Local application, agents, smart contracts, data checks and regression tests |
 | [dataset/](dataset/) | Dataset sources and preparation notes |
 | [prototype6/](prototype6/) | Historical experiment notes and evaluation reports |
-| [docs/](docs/) | Earlier dashboard image |
+| [docs/](docs/) | Dashboard screenshots |
 
 Keep local chain databases, generated development keys and personal experiment logs outside the checkout.
