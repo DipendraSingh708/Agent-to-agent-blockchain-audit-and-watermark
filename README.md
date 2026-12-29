@@ -77,7 +77,3 @@ The local agents use simulated quotes and deadlines. The watermark is an eight-b
 | [dataset/](dataset/) | Prepared datasets and source notes. |
 
 Besu generates local chain state and development keys in `.local/`. Keep these files out of Git.
-
-## Research paper
-
-[Read the IEEE-format manuscript](output/pdf/Blockchain-Based%20Auditing%20and%20Watermark%20Recovery%20for%20Agent-to-Agent%20Workflows.pdf) · [LaTeX source](research%20paper/IEEE/main.tex) · [Overleaf bundle](research%20paper/IEEE/A2A-IEEE-Overleaf.zip)
