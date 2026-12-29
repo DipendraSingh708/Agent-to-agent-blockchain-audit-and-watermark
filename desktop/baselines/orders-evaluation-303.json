@@ -1,0 +1,261 @@
+{
+  "method": "Phase 3. Off-chain synthetic receipt replay with separate EVM microbenchmark.",
+  "evm": "Ganache",
+  "gasAndEvmOperations": {
+    "registerCapability": {
+      "gasUsed": 295517,
+      "localEvmLatencyMs": 125.76
+    },
+    "issueRootGrant": {
+      "gasUsed": 371023,
+      "localEvmLatencyMs": 224.97
+    },
+    "issueDelegatedGrant": {
+      "gasUsed": 405474,
+      "localEvmLatencyMs": 189.4
+    },
+    "anchorAuditRoot": {
+      "gasUsed": 218340,
+      "localEvmLatencyMs": 122.15
+    },
+    "anchorAcceptanceCommitment": {
+      "gasUsed": 258148,
+      "localEvmLatencyMs": 118.15
+    },
+    "anchorOutcomeCommitment": {
+      "gasUsed": 98768,
+      "localEvmLatencyMs": 39.66
+    },
+    "revokeGrant": {
+      "gasUsed": 28822,
+      "localEvmLatencyMs": 51.14
+    }
+  },
+  "p2pMultiHopEvaluation": {
+    "sourceChains": 1598,
+    "excludedIncomplete": 671,
+    "totalChains": 927,
+    "delegatedChains": 122,
+    "deadlineDays": 30,
+    "scenarios": {
+      "ON_TIME_COMPLETE": 115,
+      "SINGLE_PARTY_OMISSION": 150,
+      "LATE_RECEIPT": 132,
+      "SOURCE_DELAY": 9,
+      "EXPLICIT_CANCELLED": 135,
+      "CONFLICTING_OUTCOMES": 122,
+      "LOCAL_CONTRADICTION": 127,
+      "MISSING_DOWNSTREAM_OUTCOME": 137
+    },
+    "hopDetections": [
+      0,
+      395,
+      132
+    ],
+    "recoveries": 150,
+    "statusOrHopErrors": 0,
+    "versions": {
+      "local": {
+        "timeMs": 10.229800000022806,
+        "storageBytes": 348381,
+        "tp": 127,
+        "fn": 400,
+        "fp": 0,
+        "tn": 400
+      },
+      "receipts": {
+        "timeMs": 1361.0389999999716,
+        "storageBytes": 2965338,
+        "tp": 249,
+        "fn": 278,
+        "fp": 0,
+        "tn": 400
+      },
+      "full": {
+        "timeMs": 2891.2111000000023,
+        "storageBytes": 5477530,
+        "tp": 527,
+        "fn": 0,
+        "fp": 0,
+        "tn": 400
+      }
+    },
+    "seed": "303",
+    "file": "p2p-cases-303.jsonl",
+    "confusion": {
+      "all": {
+        "local": {
+          "tp": 127,
+          "fn": 400,
+          "fp": 0,
+          "tn": 400
+        },
+        "receipts": {
+          "tp": 249,
+          "fn": 278,
+          "fp": 0,
+          "tn": 400
+        },
+        "full": {
+          "tp": 527,
+          "fn": 0,
+          "fp": 0,
+          "tn": 400
+        }
+      },
+      "holdout": {
+        "local": {
+          "tp": 23,
+          "fn": 79,
+          "fp": 0,
+          "tn": 79
+        },
+        "receipts": {
+          "tp": 48,
+          "fn": 54,
+          "fp": 0,
+          "tn": 79
+        },
+        "full": {
+          "tp": 102,
+          "fn": 0,
+          "fp": 0,
+          "tn": 79
+        }
+      },
+      "development": {
+        "local": {
+          "tp": 104,
+          "fn": 321,
+          "fp": 0,
+          "tn": 321
+        },
+        "receipts": {
+          "tp": 201,
+          "fn": 224,
+          "fp": 0,
+          "tn": 321
+        },
+        "full": {
+          "tp": 425,
+          "fn": 0,
+          "fp": 0,
+          "tn": 321
+        }
+      },
+      "sourceDelay": {
+        "local": {
+          "tp": 0,
+          "fn": 9,
+          "fp": 0,
+          "tn": 0
+        },
+        "receipts": {
+          "tp": 0,
+          "fn": 9,
+          "fp": 0,
+          "tn": 0
+        },
+        "full": {
+          "tp": 9,
+          "fn": 0,
+          "fp": 0,
+          "tn": 0
+        }
+      },
+      "simulated": {
+        "local": {
+          "tp": 127,
+          "fn": 391,
+          "fp": 0,
+          "tn": 400
+        },
+        "receipts": {
+          "tp": 249,
+          "fn": 269,
+          "fp": 0,
+          "tn": 400
+        },
+        "full": {
+          "tp": 518,
+          "fn": 0,
+          "fp": 0,
+          "tn": 400
+        }
+      }
+    }
+  },
+  "orderManagementMultiHopEvaluation": {
+    "seed": "303",
+    "file": "om-cases-303.jsonl",
+    "confusion": {
+      "all": {
+        "full": {
+          "tp": 451,
+          "fn": 0,
+          "fp": 0,
+          "tn": 677
+        }
+      },
+      "holdout": {
+        "full": {
+          "tp": 102,
+          "fn": 0,
+          "fp": 0,
+          "tn": 143
+        }
+      },
+      "development": {
+        "full": {
+          "tp": 349,
+          "fn": 0,
+          "fp": 0,
+          "tn": 534
+        }
+      },
+      "sourceDelay": {
+        "full": {
+          "tp": 127,
+          "fn": 0,
+          "fp": 0,
+          "tn": 0
+        }
+      },
+      "simulated": {
+        "full": {
+          "tp": 324,
+          "fn": 0,
+          "fp": 0,
+          "tn": 677
+        }
+      }
+    },
+    "deadlineDays": 30,
+    "totalPackages": 1128,
+    "multiOrderFanInPackages": 1061,
+    "classifications": {
+      "CHAIN_UNRESOLVED_AT_DEADLINE": 324,
+      "CHAIN_RECOVERED_SINGLE_PARTY": 338,
+      "CHAIN_COMPLETE": 339,
+      "CHAIN_CONFIRMED_LATE": 127
+    },
+    "statusOrHopErrors": 0,
+    "totalTimeMs": 4706.79
+  },
+  "bpi2019FullStreamingEvaluation": {
+    "totalItems": 251734,
+    "naiveMissing": 17255,
+    "waivedAndReversedOrDeleted": 17,
+    "policyAwareBreakdown": {
+      "GR_RECORDED": 234479,
+      "UNRESOLVED_MISSING_GR": 6608,
+      "ITEM_DELETED": 8460,
+      "REVIEW_RECEIPT_REVERSAL": 1143,
+      "POLICY_WAIVED_GR": 1044
+    },
+    "falsePositives": null,
+    "falseNegatives": null,
+    "labelStatus": "No independently adjudicated outcomes. Counts describe policy decisions only.",
+    "timeMs": 3198.0420000000013
+  }
+}

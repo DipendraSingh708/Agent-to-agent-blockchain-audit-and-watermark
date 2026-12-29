@@ -1,34 +1,29 @@
-# Agent-to-agent-blockchain-audit-and-watermark
-Blockchain-based auditing and watermark recovery for agent-to-agent workflows. The project verifies delegated permissions, signed handoffs, and delivery deadlines, and recovers agent identifiers from incomplete planning records. Includes a local dashboard tested on Ganache and Hyperledger Besu.
+# Blockchain-Based Auditing and Watermark Recovery for Agent-to-Agent Workflows
 
-A2A Audit is a research prototype for verifying delegated work between software agents. It records audit commitments on a local Ethereum network, checks whether each receiver stored the expected result by its deadline, and recovers a supplier’s watermark from surviving planning records.
+A2A Audit follows a purchase from a buyer to a supplier and a carrier. Three software agents agree on deadlines, sign receipts and check whether the supplier can still request shipping after the buyer withdraws permission. A watermark in the ordering of the supplier’s actions helps identify the supplier when some plans go missing.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Results](#recorded-results) · [Research paper](#research-paper)
-
-![A2A Audit dashboard showing the order journey, eight audit checks, the watermark recovery slider, and missing receipt evidence](docs/dashboard.png)
+[Desktop source](desktop/) · [How it works](#how-it-works) · [Recorded results](#recorded-results) · [Dataset notes](dataset/README.md)
 
 ## Quick start
 
-### Windows application
+### A2A Audit 1.1 for Windows
 
-Open [A2A Audit.exe](final%20product/A2A%20Audit.exe) with its accompanying `app` folder beside it. The full Windows bundle includes the runtime and prepared datasets. Keep the launcher window open and visit [http://127.0.0.1:8780](http://127.0.0.1:8780/).
+If you have the packaged Windows application, launch `A2A-Audit.exe`, keep its window open and visit [the local dashboard](http://127.0.0.1:8781/). The bundled application stores datasets and results in separate folders.
 
-1. In **Overview**, select a saved run and package to inspect the evidence for each check. Click **Run 24 orders** to start a fresh Ganache audit.
-2. Move **Plans removed** from **8** to **9** on a 24-package run. The first setting leaves 16 plans and recovers the ID. The second leaves 15 plans and flags insufficient evidence.
-3. Under **Missing receipts**, choose a handoff to see how the reviewer uses the receiver’s independently observed storage record.
-4. Use **Datasets** to explore the replays and ROC curve, and **Tests** to run the regression suite or the one-package Besu check. Use **Download results** to export the latest reports as JSON.
+1. In **Overview**, select a package and choose **Play walkthrough**. Use **Back** and **Next** to step through the order, supplier plan, quote, proof and identity check.
+2. Select **Run 24 orders** to start a local Ganache audit. The progress panel follows the current test. Open **Technical details** to inspect the log.
+3. Try moving **Plans removed** from 8 to 9 on the recorded 24-package example. Recovery requires at least 16 distinct plans and a unique matching ID.
+4. Use **Datasets** to explore the replays and **Tests** to check the evidence or run the one-validator Besu experiment.
 
-### Run an experiment from source
+### Run from source
 
-Use PowerShell with Node.js 26 and npm. From the repository root, install the locked dependencies and run the 24-package test.
+The [desktop setup guide](desktop/README.md) describes Node.js, the prepared data directory and optional Besu configuration. The code and synthetic test cases are included here. The Windows runtime bundle and full input datasets are distributed separately.
 
-```powershell
-npm.cmd ci --prefix prototype2
-node prototype6/run.mjs ganache 24
-node prototype6/verify-saved.mjs
+To verify the included anonymized benchmark cases with Node.js, run this command from the repository root.
+
+```sh
+node desktop/verify-benchmarks.mjs
 ```
-
-New completed runs go to `prototype6/results/live/`. For the full evaluation commands, including the four-validator Besu setup, see the [reproduction guide](prototype6/README.md).
 
 ## How it works
 
@@ -70,10 +65,9 @@ The local agents use simulated quotes and deadlines. The watermark is an eight-b
 
 | Location | Contents |
 | --- | --- |
-| [final product/](final%20product/) | Windows launcher, dashboard, and packaged engine. |
-| [prototype2/](prototype2/) | Smart contracts, Node.js dependencies, and benchmark inputs. |
-| [prototype3/](prototype3/) | Local agent workflow, signed evidence, and Besu setup. |
-| [prototype4/](prototype4/), [prototype5/](prototype5/), [prototype6/](prototype6/) | Planning watermark, recovery, and full workflow evaluation. |
-| [dataset/](dataset/) | Prepared datasets and source notes. |
+| [desktop/](desktop/) | Local application, agents, smart contracts, data checks and regression tests |
+| [dataset/](dataset/) | Dataset sources and preparation notes |
+| [prototype6/](prototype6/) | Historical experiment notes and evaluation reports |
+| [docs/](docs/) | Earlier dashboard image |
 
-Besu generates local chain state and development keys in `.local/`. Keep these files out of Git.
+Keep local chain databases, generated development keys and personal experiment logs outside the checkout.

@@ -1,0 +1,163 @@
+{
+  "deadlineHours": 48,
+  "statusErrors": 0,
+  "totalPackages": 1128,
+  "scenarioCounts": {
+    "ON_TIME_BOTH": 135,
+    "CONFLICTING_OUTCOMES": 141,
+    "LATE_RECEIPT": 146,
+    "MISSING_OUTCOME": 125,
+    "SINGLE_PARTY_OMISSION": 147,
+    "LOCAL_CONTRADICTION": 133,
+    "SOURCE_DELAY": 164,
+    "EXPLICIT_FAILED_OR_CANCELLED": 137
+  },
+  "versions": {
+    "local_log_control": {
+      "totalTimeMs": 5.273099999999829,
+      "storageBytes": 226068,
+      "truePositivesProblem": 133,
+      "falseNegativesProblem": 576,
+      "falseAlarmsOnNormal": 0,
+      "singlePartyRecoveries": 0,
+      "classifications": {
+        "LOCAL_OUTCOME_RECORDED": 440,
+        "LOGGED_DISPATCH_ONLY": 555,
+        "LOCAL_CONFLICT": 133
+      }
+    },
+    "v2_receipts_only": {
+      "totalTimeMs": 295.98220000000003,
+      "storageBytes": 845023,
+      "truePositivesProblem": 274,
+      "falseNegativesProblem": 435,
+      "falseAlarmsOnNormal": 0,
+      "singlePartyRecoveries": 0,
+      "classifications": {
+        "OUTCOME_SIGNATURE_VALID": 729,
+        "CONFLICTING_OUTCOMES": 274,
+        "NO_OUTCOME_SUBMITTED_UNCHECKED": 125
+      }
+    },
+    "v3_completeness_checker": {
+      "totalTimeMs": 669.1439999999965,
+      "storageBytes": 1495879,
+      "truePositivesProblem": 709,
+      "falseNegativesProblem": 0,
+      "falseAlarmsOnNormal": 0,
+      "singlePartyRecoveries": 147,
+      "classifications": {
+        "CONFIRMED_BOTH": 135,
+        "CONFLICTING_OUTCOMES": 274,
+        "CONFIRMED_LATE": 310,
+        "UNRESOLVED_AT_DEADLINE": 125,
+        "CONFIRMED_SINGLE_PARTY": 147,
+        "FAILED_OR_CANCELLED": 137
+      }
+    }
+  },
+  "seed": "101",
+  "file": "delivery-cases-101.jsonl",
+  "confusion": {
+    "all": {
+      "local": {
+        "tp": 133,
+        "fn": 576,
+        "fp": 0,
+        "tn": 419
+      },
+      "receipts": {
+        "tp": 274,
+        "fn": 435,
+        "fp": 0,
+        "tn": 419
+      },
+      "full": {
+        "tp": 709,
+        "fn": 0,
+        "fp": 0,
+        "tn": 419
+      }
+    },
+    "holdout": {
+      "local": {
+        "tp": 35,
+        "fn": 133,
+        "fp": 0,
+        "tn": 77
+      },
+      "receipts": {
+        "tp": 58,
+        "fn": 110,
+        "fp": 0,
+        "tn": 77
+      },
+      "full": {
+        "tp": 168,
+        "fn": 0,
+        "fp": 0,
+        "tn": 77
+      }
+    },
+    "development": {
+      "local": {
+        "tp": 98,
+        "fn": 443,
+        "fp": 0,
+        "tn": 342
+      },
+      "receipts": {
+        "tp": 216,
+        "fn": 325,
+        "fp": 0,
+        "tn": 342
+      },
+      "full": {
+        "tp": 541,
+        "fn": 0,
+        "fp": 0,
+        "tn": 342
+      }
+    },
+    "sourceDelay": {
+      "local": {
+        "tp": 0,
+        "fn": 164,
+        "fp": 0,
+        "tn": 0
+      },
+      "receipts": {
+        "tp": 0,
+        "fn": 164,
+        "fp": 0,
+        "tn": 0
+      },
+      "full": {
+        "tp": 164,
+        "fn": 0,
+        "fp": 0,
+        "tn": 0
+      }
+    },
+    "simulated": {
+      "local": {
+        "tp": 133,
+        "fn": 412,
+        "fp": 0,
+        "tn": 419
+      },
+      "receipts": {
+        "tp": 274,
+        "fn": 271,
+        "fp": 0,
+        "tn": 419
+      },
+      "full": {
+        "tp": 545,
+        "fn": 0,
+        "fp": 0,
+        "tn": 419
+      }
+    }
+  }
+}
