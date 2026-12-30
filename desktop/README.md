@@ -1,6 +1,8 @@
-# A2A Audit 1.1 · local application
+# A2A Audit 1.2 · local application
 
 This is the source for the animated order walkthrough and local experiment runner. The server listens on the loopback interface. It runs Node.js jobs, reads a prepared dataset folder and saves results locally.
+
+Use the **moon** or **sun** in the top-right corner to switch themes. The app follows your device setting until you make a choice, then remembers it in this browser.
 
 ## Run from source
 

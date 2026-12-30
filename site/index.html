@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Blockchain-Based Auditing and Watermark Recovery for Agent-to-Agent Workflows</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+<title>Blockchain-Based Auditing and Watermark Recovery for Agent-to-Agent Workflows</title><link rel="stylesheet" href="./style.css?v=1.2"><script type="module" blocking="render" src="./app.js?v=1.2"></script>
 </head><body>
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="brand" viewBox="0 0 32 32"><path d="M6 22 16 6l10 16Z"/><circle cx="6" cy="22" r="4"/><circle cx="16" cy="6" r="4"/><circle cx="26" cy="22" r="4"/></symbol>
@@ -12,7 +12,15 @@
 </defs></svg>
 <header><div class="shell bar"><div class="logo"><svg><use href="#brand"/></svg>A2A Audit</div>
 <nav><a href="#audit">Overview</a><a href="#datasets">Datasets</a><a href="#tests">Tests</a></nav>
-<span id="connection">Loading…</span></div></header>
+<div class="headerTools"><span id="connection">Loading…</span>
+<button type="button" id="themeToggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+    <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></g>
+  </svg>
+  <span>Dark</span>
+</button>
+</div></div></header>
 <main class="shell">
 <div id="error" role="alert" hidden></div>
 <div class="heading"><div><h1 id="title">Order audit</h1><div id="subtitle">Follow a purchase through three local agents.</div></div>

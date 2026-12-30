@@ -12,6 +12,8 @@ A2A Audit follows a purchase from a buyer to a supplier and a carrier. Three sof
 
 ### Browser edition
 
+Use the **moon** or **sun** in the top-right corner to switch themes. The app follows your device setting until you make a choice, then remembers it in this browser.
+
 On the [live website](https://dipendrasingh708.github.io/Agent-to-agent-blockchain-audit-and-watermark/), choose **Overview → Play walkthrough** to follow one saved order. Choose **Simulate 24 orders** to generate a new supplier ID and verify signed receipts in your browser. Use **Download results** before refreshing to keep a copy.
 
 The web edition uses in-memory software roles and Web Crypto. Its new simulations never submit Ethereum transactions. The Ganache and Besu selections show saved test-chain summaries. **Datasets** lets you change the delivery deadline and explore recorded watermark trials. **Tests** checks summary consistency. Use the desktop edition to start a live blockchain experiment.
@@ -20,7 +22,7 @@ The static [website files](site/) need no build process. To preview locally, ser
 
 GitHub Pages serves the root of the `gh-pages` branch. When publishing an update, copy the contents of `site/` to that branch and keep its `.nojekyll` file.
 
-### A2A Audit 1.1 for Windows
+### A2A Audit 1.2 for Windows
 
 If you have the packaged Windows application, launch `A2A-Audit.exe`, keep its window open and visit [the local dashboard](http://127.0.0.1:8781/). The bundled application stores datasets and results in separate folders.
 
