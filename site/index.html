@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Blockchain-Based Auditing and Watermark Recovery for Agent-to-Agent Workflows</title><link rel="stylesheet" href="./style.css?v=1.2"><script type="module" blocking="render" src="./app.js?v=1.2"></script>
+<title>Blockchain-Based Auditing and Watermark Recovery for Agent-to-Agent Workflows</title><link rel="stylesheet" href="./style.css?v=1.2"><script type="module" blocking="render" src="./app.js?v=1.3"></script>
 </head><body>
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="brand" viewBox="0 0 32 32"><path d="M6 22 16 6l10 16Z"/><circle cx="6" cy="22" r="4"/><circle cx="16" cy="6" r="4"/><circle cx="26" cy="22" r="4"/></symbol>
@@ -24,17 +24,18 @@
 <main class="shell">
 <div id="error" role="alert" hidden></div>
 <div class="heading"><div><h1 id="title">Order audit</h1><div id="subtitle">Follow a purchase through three local agents.</div></div>
-<button class="primary" disabled id="simulate">▶ &nbsp; Simulate 24 orders</button></div>
+<button class="primary" disabled id="simulate" data-run="features-live">▶ &nbsp; Run 24 orders</button></div>
 <section class="notice" id="job" hidden aria-label="Current test">
 <div class="runTop"><span class="signal" aria-hidden="true"></span><strong id="jobTitle"></strong><span id="tally"></span></div>
 <div id="runSteps" aria-hidden="true"></div>
 <div role="status" aria-atomic="true"><h2 id="now"></h2><p id="jobText"></p></div>
+<button id="retrySigned" data-run="simulate" hidden>Run signed simulation</button>
 <progress id="progress" max="24" aria-label="Completed work"></progress>
 <div class="row"><details><summary>Technical details</summary><pre id="log"></pre></details></div>
 </section>
 <div id="audit">
 <section class="panel">
-<div class="row"><h2>Order journey</h2><div class="controls"><label>Run <select id="network"></select></label><label>Package <select id="package"></select></label></div></div>
+<div class="row"><h2>Order journey</h2><div class="controls"><label>Saved run <select id="network"></select></label><label>Package <select id="package"></select></label></div></div>
 <div id="story" hidden>
 <div class="storyHead"><span id="storyLabel">Saved order</span><span id="stepCount"></span></div>
 <div class="journey" id="scene">
@@ -62,11 +63,11 @@
 <div id="receipt" class="result"></div></section></div></div>
 </div>
 <div id="datasets" hidden><section class="panel"><div class="row"><h2>Berkeley · Watermark recovery</h2><div class="controls"><label>Missing plans <select id="pattern"><option value="random">At random</option><option value="prefix">From the start</option><option value="suffix">From the end</option><option value="block">In a group</option></select></label><label>Plans <select id="size"><option>148</option><option>24</option></select></label></div></div>
-<p id="bfcl"></p><div id="plot"></div></section>
-<div class="split equal"><section class="panel"><h2>OCEL · Delivery deadlines</h2><p>Change the cutoff to recalculate how many packages arrived on time.</p><label for="hours" class="row">Delivery window <strong id="cutoff"></strong></label><input id="hours" type="range" min="1" max="168" value="48"><div id="ocel"></div><button id="reset">Reset to 48 hours</button></section>
-<section class="panel"><h2>BPI 2019 · Goods receipts</h2><p>Receipt review results from the desktop experiment.</p><div id="bpi"></div><details><summary>View breakdown</summary><div id="breakdown"></div></details></section></div>
+<p id="bfcl"></p><div id="plot"></div><button data-run="features-external" disabled>Replay tasks</button></section>
+<div class="split equal"><section class="panel"><h2>OCEL · Delivery deadlines</h2><p>Change the cutoff to recalculate how many packages arrived on time.</p><label for="hours" class="row">Delivery window <strong id="cutoff"></strong></label><input id="hours" type="range" min="1" max="168" value="48"><div id="ocel"></div><div class="row"><button id="reset">Reset to 48 hours</button><button data-run="deadlines" disabled>Replay deliveries</button></div></section>
+<section class="panel"><h2>BPI 2019 · Goods receipts</h2><p>Apply receipt rules to grouped purchase records, including deletions and exceptions.</p><div id="bpi"></div><details><summary>View breakdown</summary><div id="breakdown"></div></details><button data-run="bpi" disabled>Audit purchases</button></section></div>
 <section class="panel"><h2>Earlier audit benchmarks</h2><p>Accuracy and AUC at a single decision threshold using simulated delivery and procure-to-pay labels.</p><div id="metrics"></div><a href="./roc.svg" target="_blank">View ROC curves ↗</a></section></div>
-<div id="tests" hidden><section class="panel"><h2>Browser checks</h2><p>These checks run on your device. Ganache and Besu examples use saved results from local test networks. For live blockchain tests, see the <a href="https://github.com/DipendraSingh708/Agent-to-agent-blockchain-audit-and-watermark/tree/main/desktop">desktop source</a>.</p><div id="jobs"></div></section>
+<div id="tests" hidden><section class="panel"><h2>Run a check</h2><p>Run one test at a time and keep this tab open. For a new Besu validator run or the full Node.js suite, use the <a href="https://github.com/DipendraSingh708/Agent-to-agent-blockchain-audit-and-watermark/tree/main/desktop">desktop source</a>.</p><div id="jobs"></div><details><summary>Run without a blockchain</summary><p>Sign the same 24 orders in this browser without loading Ganache.</p><button data-run="simulate" disabled>Run signed simulation</button></details></section>
 <section class="panel"><h2>Recent tests</h2><div id="history"></div></section></div>
 <footer>Blockchain-Based Auditing and Watermark Recovery for Agent-to-Agent Workflows · <a href="https://github.com/DipendraSingh708/Agent-to-agent-blockchain-audit-and-watermark">GitHub</a></footer>
 </main></body></html>

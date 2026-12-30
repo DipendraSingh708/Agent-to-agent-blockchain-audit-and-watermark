@@ -14,13 +14,22 @@ A2A Audit follows a purchase from a buyer to a supplier and a carrier. Three sof
 
 Use the **moon** or **sun** in the top-right corner to switch themes. The app follows your device setting until you make a choice, then remembers it in this browser.
 
-On the [live website](https://dipendrasingh708.github.io/Agent-to-agent-blockchain-audit-and-watermark/), choose **Overview → Play walkthrough** to follow one saved order. Choose **Simulate 24 orders** to generate a new supplier ID and verify signed receipts in your browser. Use **Download results** before refreshing to keep a copy.
+On the [live website](https://dipendrasingh708.github.io/Agent-to-agent-blockchain-audit-and-watermark/), choose **Overview → Play walkthrough** to follow a saved order. Choose **Run 24 orders** for a new Ganache audit. The progress panel follows each order through setup, price exchange and verification. Open **Technical details** for receipts and recovery results. **Download results** saves a JSON report before you refresh.
 
-The web edition uses in-memory software roles and Web Crypto. Its new simulations never submit Ethereum transactions. The Ganache and Besu selections show saved test-chain summaries. **Datasets** lets you change the delivery deadline and explore recorded watermark trials. **Tests** checks summary consistency. Use the desktop edition to start a live blockchain experiment.
+The browser loads Ganache 7.9.2 from jsDelivr on demand and checks its integrity against the desktop dependency. It creates a temporary test chain inside the tab, deploys the three project contracts and checks 17 transaction receipts per order. It uses test accounts without connecting to a wallet or public Ethereum network. The transaction summaries remain in the tab after the temporary chain closes.
+
+| Action | What happens on GitHub Pages |
+| --- | --- |
+| Run 24 orders | Three browser roles sign and verify handoffs using Web Crypto. Ganache records the plan, checks delegated permissions and verifies revocation. The browser records receipt times in memory. |
+| Besu order audit | Replay the 17 transaction references from the saved desktop run. A fresh Java validator requires the desktop app. |
+| Project tests and saved evidence | Run browser checks and compare saved summaries. The complete Node.js suite and original journal verification run on desktop. |
+| Datasets | Recalculate deadlines from 1,128 delivery times, apply purchase rules to grouped counts and rerun the BFCL watermark experiment from 148 task IDs. |
+
+If the Ganache download is unavailable, **Tests → Run without a blockchain** runs a signed simulation. The result identifies which mode was used.
 
 The static [website files](site/) need no build process. To preview locally, serve the site with `python -m http.server 8000 --bind 127.0.0.1 --directory site` from the repository root and visit [the preview](http://127.0.0.1:8000/).
 
-GitHub Pages serves the root of the `gh-pages` branch. When publishing an update, copy the contents of `site/` to that branch and keep its `.nojekyll` file.
+GitHub Pages serves the root of the `gh-pages` branch. After a Solidity change, run `node export-browser-contracts.mjs` from `desktop/` with the locked dependencies installed. This rebuilds `site/contracts.json`. When publishing an update, copy the contents of `site/` to the publishing branch and keep its `.nojekyll` file.
 
 ### A2A Audit 1.2 for Windows
 
