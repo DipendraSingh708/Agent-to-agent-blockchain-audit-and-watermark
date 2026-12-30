@@ -1,5 +1,33 @@
 const $ = id => document.getElementById(id);
 const set = (id,value) => $(id).textContent=value;
+function setupTheme(){
+  const key='a2a-theme', button=$('themeToggle');
+  const system=window.matchMedia('(prefers-color-scheme: dark)');
+  const chart=document.querySelector('a[href$="roc.svg"]');
+  const valid=value=>value==='dark'||value==='light';
+  let preference;
+  try{preference=localStorage.getItem(key)}catch{/* Storage may be disabled. */}
+  function apply(){
+    const theme=valid(preference)?preference:system.matches?'dark':'light';
+    const dark=theme==='dark';
+    document.documentElement.dataset.theme=theme;
+    button.title='Switch to '+(dark?'light':'dark')+' mode';
+    button.setAttribute('aria-label',button.title);
+    button.querySelector('span').textContent=dark?'Light':'Dark';
+    if(chart)chart.hash=dark?'dark':'';
+  }
+  button.addEventListener('click',()=>{
+    preference=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    apply();
+    try{localStorage.setItem(key,preference)}catch{/* Keep this tab's choice. */}
+  });
+  system.addEventListener('change',()=>{if(!valid(preference))apply()});
+  window.addEventListener('storage',event=>{
+    if(event.key===key||event.key===null){preference=event.newValue;apply()}
+  });
+  apply();
+}
+setupTheme();
 const fmt = n=>n.toLocaleString('en-US');
 const date = t=>new Date(t).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
 function el(tag,value,cls){
