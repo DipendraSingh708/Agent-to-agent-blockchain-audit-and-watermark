@@ -84,7 +84,7 @@ flowchart LR
 | Berkeley BFCL recovery replay | Using 148 held-out tasks and 1,000 trials per loss level, the ID was recovered in 999 trials at 80% random plan loss and 421 trials at 90% loss. |
 | BPI Challenge 2019 receipt audit | Of 251,734 purchase items, 6,608 had unresolved missing goods receipts after applying the receipt rules. |
 
-The local agents use simulated quotes and deadlines. The watermark is an eight-bit experiment label. BPI results count rules-based decisions. The [dataset notes](dataset/README.md), [test log](prototype6/results/validation/test-results.txt), and [feature report](prototype6/results/Feature-report.html) describe the inputs and evaluation.
+The local agents use simulated quotes and deadlines. The watermark is an eight-bit experiment label. BPI results count rules-based decisions. The [dataset notes](dataset/README.md), [test log](A2A%20Audit/results/validation/test-results.txt), and [feature report](A2A%20Audit/results/Feature-report.html) describe the inputs and evaluation.
 
 ## Repository layout
 
@@ -93,7 +93,7 @@ The local agents use simulated quotes and deadlines. The watermark is an eight-b
 | [site/](site/) | Interactive browser simulation and curated experiment summaries |
 | [desktop/](desktop/) | Local application, agents, smart contracts, data checks and regression tests |
 | [dataset/](dataset/) | Dataset sources and preparation notes |
-| [prototype6/](prototype6/) | Historical experiment notes and evaluation reports |
+| [A2A Audit/](A2A%20Audit/) | Historical experiment notes and evaluation reports |
 | [docs/](docs/) | Dashboard screenshots |
 
 Keep local chain databases, generated development keys and personal experiment logs outside the checkout.

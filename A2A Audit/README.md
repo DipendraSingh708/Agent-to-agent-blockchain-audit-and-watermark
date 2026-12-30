@@ -17,7 +17,9 @@ Open [the eight-feature report](results/Feature-report.html) for the recorded ex
 
 **Trust boundary.** The observer and agents run on one PC. The supervisor, its clock and the original session inventory are trusted. Keys are ephemeral. An 8-bit ID labels the experiment and does not authenticate an agent. A commitment binds a submitted order and cannot establish that an unobserved real-world action occurred.
 
-## Reproduce from the project root
+## Reproduce in the original prototype workspace
+
+The commands below use the original workspace layout, including its local `prototype6` folder and earlier prototypes. This GitHub folder contains the recorded reports. Use the [desktop setup guide](../desktop/README.md) to run the application from this repository.
 
 Use PowerShell with Node 26 and the existing dependencies under Prototype 2. Run jobs sequentially. Each new Ganache run creates a timestamped result directory. No paid API or external tool execution is needed.
 
