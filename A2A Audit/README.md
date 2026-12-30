@@ -19,7 +19,7 @@ Open [the eight-feature report](results/Feature-report.html) for the recorded ex
 
 ## Reproduce in the original prototype workspace
 
-The commands below use the original workspace layout, including its local `prototype6` folder and earlier prototypes. This GitHub folder contains the recorded reports. Use the [desktop setup guide](../desktop/README.md) to run the application from this repository.
+The commands below run from the full local research workspace, which includes the `A2A Audit` folder and earlier prototypes. This GitHub folder contains the recorded reports. Use the [desktop setup guide](../desktop/README.md) to run the application from this repository.
 
 Use PowerShell with Node 26 and the existing dependencies under Prototype 2. Run jobs sequentially. Each new Ganache run creates a timestamped result directory. No paid API or external tool execution is needed.
 
@@ -29,22 +29,22 @@ Use PowerShell with Node 26 and the existing dependencies under Prototype 2. Run
    node ".\Web app interface\server.mjs"
    ```
 
-   The **All 8 features** tab serves the latest completed report for each network. Run `node prototype6/verify-dashboard.mjs` in a second terminal to check the feature results, the saved Prototype 4 watermark sweep and all three legacy workflow scenarios.
+   The **All 8 features** tab serves the latest completed report for each network. Run `node "A2A Audit/verify-dashboard.mjs"` in a second terminal to check the feature results, the saved Prototype 4 watermark sweep and all three legacy workflow scenarios.
 
 2. In a second terminal, check every prototype and the 15 audit boundaries.
 
    ```powershell
    $env:UWS_USE_FALLBACK = '1'
-   node --test --test-concurrency=1 delivery-prototype/*.test.mjs prototype2/scripts/verify-datasets.test.mjs prototype2/test/*.test.mjs prototype3/test/*.test.mjs prototype4/test/*.test.mjs prototype5/test/*.test.mjs prototype6/test/*.test.mjs 2>&1 | Tee-Object -FilePath 'prototype6/results/validation/test-results.txt'
+   node --test --test-concurrency=1 delivery-prototype/*.test.mjs prototype2/scripts/verify-datasets.test.mjs prototype2/test/*.test.mjs prototype3/test/*.test.mjs prototype4/test/*.test.mjs prototype5/test/*.test.mjs "A2A Audit/test/*.test.mjs" 2>&1 | Tee-Object -FilePath 'A2A Audit/results/validation/test-results.txt'
    node validation/boundaries.mjs
    ```
 
 3. Run the live dataset experiment on Ganache and replay the service deadlines.
 
    ```powershell
-   node prototype6/run.mjs ganache 24
-   node prototype6/service-replay.mjs
-   node prototype6/verify-saved.mjs
+   node "A2A Audit/run.mjs" ganache 24
+   node "A2A Audit/service-replay.mjs"
+   node "A2A Audit/verify-saved.mjs"
    ```
 
    The live run samples 24 evenly spaced records from 1,128 OCEL packages. The package ID and number of constituent orders determine the purchase input. Prices of 150 plus 25 shipping per order, region and the ten-minute live deadlines are experimental fixtures. Each package gets its own session, contracts and 17 transactions. One run uses one watermark key across its sessions. The script checks live Ethereum state before including a signed trace in the recovery pool. A missing or invalid commitment fails that run. The loss sweep then removes complete records from the start of the verified pool. The offline verifier checks journals, proofs and package mapping without reusing secret keys.
@@ -54,7 +54,7 @@ Use PowerShell with Node 26 and the existing dependencies under Prototype 2. Run
 4. Evaluate the independent reference tasks and check legacy datasets.
 
    ```powershell
-   node prototype6/external-benchmark.mjs
+   node "A2A Audit/external-benchmark.mjs"
    node verify-phase3.mjs
    node validation/reproduce.mjs raw --feature-check
    foreach ($seed in 101,202,303) { node validation/reproduce.mjs $seed --feature-check }
@@ -73,25 +73,25 @@ Use PowerShell with Node 26 and the existing dependencies under Prototype 2. Run
    In the test terminal, run the single-package smoke test and stop that launcher.
 
    ```powershell
-   node prototype6/run.mjs single 1
+   node "A2A Audit/run.mjs" single 1
    node prototype3/besu/run.mjs single stop
    ```
 
    Once it stops, launch four validators with `node prototype3/besu/run.mjs four` in the separate terminal. Then run the following commands in the test terminal.
 
    ```powershell
-   node prototype6/run.mjs four 24
-   node prototype6/verify-besu.mjs four
+   node "A2A Audit/run.mjs" four 24
+   node "A2A Audit/verify-besu.mjs" four
    node prototype3/besu/run.mjs four stop
    ```
 
    Restart the four validators using the same launcher and run the read-only verification again. Stop the launcher after verification.
 
    ```powershell
-   node prototype6/verify-besu.mjs four
+   node "A2A Audit/verify-besu.mjs" four
    node prototype3/besu/run.mjs four stop
-   node prototype6/verify-saved.mjs
-   node prototype6/report.mjs
+   node "A2A Audit/verify-saved.mjs"
+   node "A2A Audit/report.mjs"
    ```
 
    The report selects the most recent completed run per network. A directory without a final report is incomplete. The network check must match the selected Besu run ID. The HTML report combines recorded evidence from all the steps above. The local blockchain results apply to the tested setup only.
