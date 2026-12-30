@@ -1,5 +1,6 @@
 // The three agents and their receipt store share a browser process. Their
-// ephemeral signatures are checked here. This demo never contacts a chain.
+// ephemeral signatures are checked here. An optional Ganache provider records
+// the same two handoffs on an isolated test chain inside this browser.
 const roles = ['Buyer', 'Supplier', 'Carrier'];
 const minimum = 16;
 const version = 'supplier-rlnc-v1';
@@ -62,7 +63,7 @@ async function recoverySweep(traces, key) {
   return sweep;
 }
 
-function review(reports, deadline, now) {
+export function review(reports, deadline, now) {
   let single = false;
   for (const index of [0, 1]) {
     const records = reports.filter(r => r.index === index);
@@ -74,10 +75,12 @@ function review(reports, deadline, now) {
   return { status:single ? 'CHAIN_RECOVERED_SINGLE_PARTY' : 'CHAIN_COMPLETE' };
 }
 
-async function processOrder(order, agents, key, expectedId) {
+async function processOrder(order, agents, key, expectedId, chain, stage) {
   const session = crypto.randomUUID();
   const deadline = Date.now() + 600000;
   const deadlineAt = new Date(deadline).toISOString();
+  const ledger=await chain?.begin(session,order,deadlineAt);
+  await stage('request');
   const grants = [{active:true, parent:null}, {active:true, parent:0}];
   const allowed = index => grants[index].active &&
     (grants[index].parent === null || allowed(grants[index].parent));
@@ -87,6 +90,7 @@ async function processOrder(order, agents, key, expectedId) {
     const terms = { session, taskId:session + (index ? '/delivery' : '/purchase'), order,
       requester:roles[index], provider:roles[index+1], deadlineAt };
     await Promise.all([index, index+1].map(i => signAndVerify(agents[i], terms)));
+    await ledger?.accept(index,terms);
     return terms;
   };
   const receive = async (index, terms, result) => {
@@ -98,6 +102,7 @@ async function processOrder(order, agents, key, expectedId) {
     store[index] = { index, receiver:terms.requester, hash, storedAt:new Date().toISOString(), deadlineAt };
     await signAndVerify(agents[index], receipt);
     reports.push({ index, signer:terms.requester, hash:await digest(receipt) });
+    await ledger?.outcome(index,hash);
     return hash;
   };
   const purchase = await accept(0);
@@ -114,9 +119,12 @@ async function processOrder(order, agents, key, expectedId) {
   }
   const trace = { version, taskId, actions };
   await signAndVerify(agents[1], trace);
-  const commitment = { status:'SIGNED', digest:await digest(trace) };
+  const planHash=await digest(trace);
+  const commitment = ledger ? await ledger.plan(planHash) : { status:'SIGNED', digest:planHash };
   const quote = subtotal + shipping;
   await receive(0, purchase, { quote, shipping, deliveryReceipt });
+  await stage('review');
+  const transactions=await ledger?.revoke();
   grants[0].active = false;
   const afterRevocation = allowed(1) ? 'ALLOW' : 'BLOCK';
   check(afterRevocation === 'BLOCK', 'The delegated permission remained active.');
@@ -135,10 +143,10 @@ async function processOrder(order, agents, key, expectedId) {
       missing.index === index && missing.status === 'CHAIN_UNRESOLVED_AT_DEADLINE', 'Missing report check failed.');
     return { index, identified:missing.index, single, before, missing:missing.status, independent:observations[index].status };
   });
-  return { trace, record:{ session, order, actions, quote, chainStatus, commitment, afterRevocation, observations, deadlines } };
+  return { trace, record:{ session, order, actions, quote, chainStatus, commitment, afterRevocation, observations, deadlines,transactions } };
 }
 
-export async function simulate(orders, progress = () => {}) {
+export async function simulate(orders, progress = () => {}, chain=null, stage=()=>{}) {
   check(globalThis.crypto?.subtle && crypto.randomUUID, 'Use HTTPS or localhost for browser signatures.');
   check(Array.isArray(orders) && orders.length === 24, 'Choose 24 orders for this simulation.');
   const sample = orders.map(({part,quantity}) => {
@@ -152,12 +160,14 @@ export async function simulate(orders, progress = () => {}) {
   const expectedId = crypto.getRandomValues(new Uint8Array(1))[0];
   const traces = [], sessions = [];
   for (const order of sample) {
-    const {trace, record} = await processOrder(order, agents, key, expectedId);
+    const index=sessions.length+1;
+    await stage(index,'setup',order);
+    const {trace, record} = await processOrder(order, agents, key, expectedId,chain,phase=>stage(index,phase,order));
     traces.push(trace);
     sessions.push(record);
-    await progress(sessions.length);
+    await progress(sessions.length,record);
   }
   const sweep = await recoverySweep(traces, key);
-  return { network:'browser', count:sessions.length, available:sample.length, minimum, expectedId, sweep,
+  return { network:'browser', engine:chain?'Ganache':'Web Crypto', count:sessions.length, available:sample.length, minimum, expectedId, sweep,
     sessions, finishedAt:new Date().toISOString(), recovered:sweep[0].id === expectedId };
 }

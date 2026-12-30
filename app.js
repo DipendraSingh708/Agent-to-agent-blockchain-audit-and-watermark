@@ -37,9 +37,9 @@ function el(tag,value,cls){
   return e;
 }
 const pages={
-  audit:['Order audit','Replay a saved blockchain run or simulate a purchase in your browser.'],
-  datasets:['Datasets','Explore recovery rates, delivery times and purchase records.'],
-  tests:['Tests','Try a new simulation or check the published results.']
+  audit:['Order audit','Replay a saved purchase or run a new test with three software agents.'],
+  datasets:['Datasets','Explore saved results or run the same checks on the included data.'],
+  tests:['Tests','Check the app, its saved evidence and the local test blockchain.']
 };
 function navigate(){
   if(location.hash==='#datasets'||location.hash==='#tests')stopStory();
@@ -131,7 +131,7 @@ function prepareStory(r,s){
   const id=r.sweep[0].id;
   const complete=s.chainStatus==='CHAIN_COMPLETE';
   const browser=r.network==='browser';
-  const recorded=s.commitment.status===(browser?'SIGNED':'VERIFIED');
+  const recorded=s.commitment.status===(browser&&r.engine!=='Ganache'?'SIGNED':'VERIFIED');
   const revoked=s.afterRevocation==='BLOCK';
   const first=s.actions[0]==='price-items'?'priced the items first, then asked for shipping':'asked for shipping first, then priced the items';
   slides=[
@@ -139,7 +139,7 @@ function prepareStory(r,s){
     ['Plan','The supplier leaves a hidden mark','The supplier '+first+'. The order of those two actions carries a small piece of its identity. This is the watermark.',[2],[3]],
     ['Quote','The price travels back to the buyer','The carrier quoted '+fmt(25*qty)+' for shipping. Including the items, the supplier quoted '+fmt(s.quote)+' in test prices. '+(complete?'Both exchanges have signed receipts.':'Some receipt evidence needs review.'),[4,0],[1,3],true],
     ['Proof',recorded&&revoked?'The record matches and access is closed':'The evidence needs review',
-      (browser?'The browser verified the signed plan locally. ':recorded?'The supplier’s plan matches the proof stored on the blockchain. ':'The recorded proof needs review. ')+(revoked?'When the buyer withdrew permission, the app blocked a repeat shipping request.':'The app could not confirm that access was blocked.'),[0,2,4],[]],
+      (browser&&r.engine!=='Ganache'?'The browser verified the signed plan locally. ':recorded?'The supplier’s plan matches the proof stored on the blockchain. ':'The recorded proof needs review. ')+(revoked?'When the buyer withdrew permission, the app blocked a repeat shipping request.':'The app could not confirm that access was blocked.'),[0,2,4],[]],
     ['Identity',id!==null&&id===r.expectedId?'Supplier ID '+id+' recovered':r.count<r.minimum?'More plans are needed':'No confirmed match',
       (id!==null&&id===r.expectedId?'The app combined clues from all '+r.count+' plans in this run and found the original supplier.':r.count<r.minimum?'This run has '+r.count+(r.count===1?' plan.':' plans.')+' The app needs at least '+r.minimum+' to identify the supplier.':'The available clues did not identify the expected supplier.')+
       (r.count>=r.minimum?' Try removing plans with the Watermark recovery slider below.':' Choose the Ganache run to see a larger example.'),[2],[]]
@@ -164,11 +164,11 @@ function showPackage(){
   set('price','Quote · '+fmt(s.quote));
   set('shipping','Shipping · '+fmt(25*s.order.quantity));
   const browser=r.network==='browser';
-  set('storyLabel',browser?'Browser simulation · No blockchain':'Saved order · '+names[r.network]);
-  set('source',(browser?'24 simulated orders':r.count+' of '+fmt(r.available)+' OCEL packages')+' · Test prices · '+date(r.finishedAt));
+  set('storyLabel',browser?names.browser+' · '+(r.engine==='Ganache'?'Verified on a temporary test chain':'No blockchain'):'Saved order · '+names[r.network]);
+  set('source',(browser?'24 orders in this tab':r.count+' of '+fmt(r.available)+' OCEL packages')+' · Test prices · '+date(r.finishedAt));
   const full=r.sweep[0],complete=s.chainStatus==='CHAIN_COMPLETE';
   const checks=[
-    browser?['Signed plan',c.status==='SIGNED','The browser verified the supplier’s signature locally. Plan digest '+c.digest]:['Blockchain record',c.status==='VERIFIED','Plan recorded in block '+c.block+'. Transaction '+c.transactionHash],
+    browser&&r.engine!=='Ganache'?['Signed plan',c.status==='SIGNED','The browser verified the supplier’s signature locally. Plan digest '+c.digest]:['Blockchain record',c.status==='VERIFIED','Plan recorded in block '+c.block+'. Transaction '+c.transactionHash],
     ['Permission revoked',s.afterRevocation==='BLOCK','After the buyer revoked permission, the shipping request returned '+s.afterRevocation+'.'],
     ['Plan watermark',s.actions.length===2,'The order of the supplier’s actions carries the watermark. '+(s.actions[0]==='price-items'?'Pricing came first.':'Shipping came first.')],
     ['Supplier ID recovery',full.id===r.expectedId,full.id==null?'This run needs at least '+r.minimum+' distinct plans for recovery.':'Recovered ID '+full.id+' from the full run. Expected ID '+r.expectedId+'.'],
@@ -213,7 +213,7 @@ function datasets(){
   deliveries();
   $('bpi').replaceChildren(...(b?[line('Items',fmt(b.totalItems)),line('No recorded receipt',fmt(b.naiveMissing)),line('Unresolved after rules',fmt(b.policyAwareBreakdown.UNRESOLVED_MISSING_GR)),el('p','These are review counts. The dataset has no confirmed labels for accuracy.')]:['Run an audit to see results.']));
 }
-import {simulate} from './simulation.js';
+import {simulate} from './simulation.js?v=1.3';
 function deliveries(){
   const hours=+$('hours').value;
   const onTime=data.times.filter(t=>t<=hours*3600).length;
@@ -223,7 +223,7 @@ function deliveries(){
 function updateDownload(){
   const link=$('download');
   if(link.href.startsWith('blob:'))URL.revokeObjectURL(link.href);
-  const report={description:'Recorded blockchain summaries and optional in-browser simulation. Browser runs sign locally and never write to Ethereum.',...data};
+  const report={description:'Recorded desktop runs and optional in-browser results. Ganache transactions use a temporary test network. Signed simulations use no blockchain.',...data};
   link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
 }
 function switchRun(key){
@@ -233,81 +233,147 @@ function switchRun(key){
   updateDownload();
 }
 function ensure(ok,message){if(!ok)throw Error(message)}
-function reviewRuns(){
-  let orders=0;
-  for(const run of Object.values(data.live)){
-    ensure(run.sessions.length===run.count,'Order count mismatch');
-    for(const s of run.sessions){
-      ensure(s.commitment.status===(run.network==='browser'?'SIGNED':'VERIFIED'),'Unexpected plan status');
-      ensure(s.quote===175*s.order.quantity && s.chainStatus==='CHAIN_COMPLETE','Incomplete order');
-      ensure(s.afterRevocation==='BLOCK','Revoked access remained open');
-      ensure(s.observations.length===2 && s.observations.every(o=>Date.parse(o.storedAt)<=Date.parse(o.deadlineAt)&&o.status==='ON_TIME'),'Storage time mismatch');
-      ensure(s.deadlines.length===2 && s.deadlines.every((d,i)=>d.index===i&&d.identified===i),'Missing report attributed to the wrong handoff');
-      orders++;
-    }
-    ensure(run.sweep.length===run.count+1 && run.sweep.every((p,i)=>p.records===run.count-i && (p.id===null || (p.records>=run.minimum && p.id===run.expectedId))),'Recovery sweep mismatch');
-  }
-  return fmt(orders)+' orders checked. The quotes, permission decisions, timestamps and recovery results are consistent.';
-}
-function reviewData(){
-  const {delivery,times,bpi,external}=data;
-  ensure(times.length===delivery.packages && times.filter(t=>t<=48*3600).length===delivery.onTime && delivery.late+delivery.onTime===times.length,'Delivery count mismatch');
-  ensure(Object.values(bpi.policyAwareBreakdown).reduce((x,y)=>x+y,0)===bpi.totalItems,'Receipt count mismatch');
-  ensure(external.rows.length===96 && external.rows.every(row=>row.verifiedId>=0&&row.verifiedId<=external.trials),'Recovery chart mismatch');
-  return fmt(times.length)+' delivery times, '+fmt(bpi.totalItems)+' purchase items and 96 watermark test conditions match the published totals.';
-}
+
+import {openChain} from './ganache.js';
+import {runCheck} from './checks.js';
+import {replayDataset} from './dataset-jobs.js';
+
 const tasks={
-  simulate:['Simulate 24 orders','Run three software roles in this tab. They sign receipts, revoke access and try to recover a supplier ID. No transactions are sent.'],
-  evidence:['Review order records','Compare prices, receipt times, permission decisions and recovery counts in the loaded summaries.'],
-  totals:['Verify dataset totals','Recalculate the 48-hour cutoff and check that the purchase and watermark totals add up.']
+  'features-live':['Ganache order audit','Run both handoffs for 24 packages on a temporary Ethereum test chain in this tab.'],
+  besu:['Besu order audit · replay','Check the 17 recorded transactions for one order. This replays an earlier validator run.'],
+  'features-check':['Saved evidence','Compare recorded prices, plan references, permissions and receipt times across runs.'],
+  regression:['Project tests','Exercise signing, permissions and recovery in this browser. The 61 Node.js tests run separately on desktop.'],
+  verify:['Earlier benchmarks','Verify the saved delivery and purchase decisions against expected outcomes.'],
+  dashboard:['Dashboard checks','Test complete, one-sided and missing reports and validate dataset totals.'],
+  bpi:['BPI purchase audit','Apply goods receipt rules to anonymized groups of purchases.'],
+  deadlines:['Delivery replay','Check 1,128 delivery times against a 48-hour deadline.'],
+  'features-external':['Berkeley task replay','Recalculate supplier identification at different levels of missing information.'],
+  simulate:['Signed simulation','Run 24 orders without starting a blockchain.']
 };
+const datasetsToRun=['features-external','deadlines','bpi'];
+const orderSteps=['Set up','Exchange','Check','Results'];
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let running=false;
+function progress(steps,index,title,text,done,total,unit){
+  set('now',title);set('jobText',text);
+  set('tally',fmt(done)+' of '+fmt(total)+' '+unit);
+  $('progress').max=total;$('progress').value=done;
+  $('runSteps').replaceChildren(...steps.map((name,i)=>el('span',name,i===index?'here':i<index?'past':'')));
+}
+function appendLog(line){
+  const output=$('log');
+  output.append(document.createTextNode(line+'\n'));
+}
+async function runOrders(onChain){
+  const orders=data.live.ganache.sessions.map(s=>s.order);
+  const chain=onChain?await openChain():null;
+  const phases={
+    setup:[0,'Setting up permissions',onChain?'The test chain registers the supplier and carrier and grants permission to handle this order.':'The app assigns permission for this purchase and its shipping request.'],
+    request:[1,'The agents are working out a price','The buyer asks for a quote. The supplier gets a shipping price from the carrier and sends the total back.'],
+    review:[2,'Checking the signed records',onChain?'The app verifies the receipts, checks the plan against the blockchain and withdraws shipping permission.':'The app compares the receipts and checks that a repeat request is blocked after permission is withdrawn.']
+  };
+  async function stage(n,key,order){
+    const [i,label,detail]=phases[key];
+    progress(orderSteps,i,'Order '+n+' · '+label,detail,n-1,24,'orders checked');
+    appendLog('Audit step '+n+' 24 '+key+' · '+order.part);
+    // Let the browser paint even when the local computation is very fast.
+    await pause(onChain?95:135);
+  }
+  let txs=0;
+  try{
+    appendLog(onChain?'Ganache 7.9.2 · isolated in-memory network 1337 · no wallet connection':'Web Crypto · ECDSA P-256 · no blockchain');
+    const result=await simulate(orders,(n,s)=>{
+      if(onChain){
+        ensure(s.transactions?.length===17&&s.commitment.status==='VERIFIED','Missing contract evidence.');
+        txs+=s.transactions.length;
+        appendLog('17 receipts · planning block '+s.commitment.block+' · '+s.commitment.transactionHash);
+      }
+      appendLog('Verified '+n+' of 24 '+s.order.part+' on both hops · after revocation '+s.afterRevocation);
+      $('progress').value=n;
+    },chain,async(n,phase,order)=>stage(n,phase,order));
+    progress(orderSteps,3,'Looking for the supplier’s hidden mark','The app combines clues from the plans and checks how much evidence can go missing.',24,24,'orders checked');
+    appendLog(JSON.stringify(result.sweep,null,2));
+    await pause(600);
+    data.live.browser=result;
+    names.browser=onChain?'Ganache · this tab':'Signed simulation';
+    switchRun('browser');
+    const identity=result.recovered?'Supplier ID '+result.expectedId+' recovered.':'The available clues did not identify a unique supplier.';
+    return {title:'Both handoffs verified for all 24 orders',
+      text:(onChain?txs+' Ganache transactions confirmed. ':'Signed in this browser without a blockchain. ')+identity+' Replay the order in Overview or download the results before refreshing.',
+      log:identity+' '+(onChain?txs+' transaction receipts verified.':'')};
+  }finally{if(chain)await chain.close()}
+}
+async function replayBesu(){
+  const response=await fetch('./besu-replay.json');
+  ensure(response.ok,'The saved Besu transactions are unavailable.');
+  const rows=await response.json(),run=data.live.single,record=run.sessions[0];
+  const expected=['deploy registry','deploy grantContract','deploy auditContract','register quote','grant quote','register ship','grant ship','accept 0','accept 1','outcome 1','acknowledge 1','audit root 1','planning root 0','outcome 0','acknowledge 0','audit root 0','revoke'];
+  ensure(rows.length===17&&new Set(rows.map(row=>row.hash)).size===17,'Missing or repeated Besu transaction.');
+  const labels=['Checking the recorded permissions','Following the two handoffs','Matching the plan and revocation','Reading the saved result'];
+  for(const [i,row] of rows.entries()){
+    const index=i<7?0:i<12?1:i<16?2:3;
+    progress(orderSteps,index,labels[index],'Replaying a saved one-validator Besu run. No new validator is running in your browser.',i+1,17,'transactions');
+    ensure(row.action===expected[i]&&/^0x[0-9a-f]{64}$/i.test(row.hash)&&Number.isInteger(row.block)&&(!i||row.block>rows[i-1].block),'A recorded Besu transaction is inconsistent.');
+    appendLog(row.action+' · block '+row.block+' · '+row.hash);
+    await pause(160);
+  }
+  ensure(record.commitment.transactionHash===rows[12].hash&&record.commitment.block===rows[12].block&&record.chainStatus==='CHAIN_COMPLETE'&&record.afterRevocation==='BLOCK','The Besu plan does not match the saved order.');
+  switchRun('single');
+  return {title:'The 17 saved Besu transactions match the order',text:'The original run covered one package. At least 16 plans are needed for supplier identification.',log:'Offline replay of the desktop run from '+run.finishedAt+'. No live Besu RPC request.'};
+}
 async function runTask(id){
   if(running||!data)return;
   running=true;
   stopStory();
-  document.querySelectorAll('#simulate,#jobs button').forEach(b=>b.disabled=true);
-  const job=$('job'),bar=$('progress');
-  job.hidden=false;
-  job.className='notice running';
-  job.querySelector('details').open=false;
-  set('jobTitle',tasks[id][0]);set('jobText',tasks[id][1]);
-  set('now',id==='simulate'?'Signing and checking each handoff':'Checking the published numbers');
-  set('tally','');set('log','');
-  bar.hidden=id!=='simulate';bar.value=0;
-  scrollTo(0,0);
-  let outcome,log='';
+  const buttons=document.querySelectorAll('[data-run]');
+  buttons.forEach(btn=>btn.disabled=true);
+  const job=$('job'),bar=$('progress'),stages=$('runSteps');
+  const order=id==='features-live'||id==='simulate';
+  const replay=id==='besu',dataset=datasetsToRun.includes(id);
+  job.hidden=false;job.className='notice running';job.querySelector('details').open=false;
+  set('jobTitle',(replay?'Replay · ':'Live · ')+tasks[id][0]);
+  set('log','');$('retrySigned').hidden=true;
+  bar.hidden=stages.hidden=false;
+  const steps=order||replay?orderSteps:['Prepare','Check','Results'];
+  const start=id==='features-live'?'Starting the local blockchain':replay?'Opening the saved Besu run':'Preparing the test';
+  progress(steps,0,start,tasks[id][1],0,1,'');
+  set('tally','Preparing…');scrollTo(0,0);
+  let passed=false;
   try{
-    if(id==='simulate'){
-      log='Browser only · ECDSA P-256 signatures · SHA-256 · 16-plan minimum\n';
-      const result=await simulate(data.live.ganache.sessions.map(s=>s.order),async n=>{
-        set('tally',n+' of 24 checked'); bar.value=n;
-        log+='Order '+n+' · two signed handoffs, revoked shipping permission checked\n';
-        set('log',log);
-        if(n===24)set('now','Checking how many plans can go missing');
-        await new Promise(resolve=>setTimeout(resolve,95));
-      });
-      data.live.browser=result;
-      switchRun('browser');
-      outcome=(result.recovered?'The plans identified supplier '+result.expectedId+'.':'The plans did not uniquely identify the supplier.')+' Replay a package in Overview or remove plans with the slider. Refreshing clears this simulation.';
-      log+=JSON.stringify(result.sweep,null,2);
-    }else{
-      outcome=id==='evidence'?reviewRuns():reviewData();
-      log=id==='evidence'?'Summary consistency only. No new blockchain lookup or re-verification of historical signatures.':JSON.stringify({deliveries:data.delivery,receipts:data.bpi},null,2);
+    await pause(350);
+    const report=(done,total,text)=>{
+      const label={'features-external':'trials',deadlines:'deliveries',bpi:'items','features-check':'saved runs'}[id]||'checks';
+      progress(steps,1,tasks[id][0],text,done,total,label);
+      appendLog(fmt(done)+' / '+fmt(total)+' '+label+' · '+text);
+      return pause(total>10?120:240);
+    };
+    const result=order?await runOrders(id==='features-live'):replay?await replayBesu():
+      dataset?await replayDataset(id,data,report):await runCheck(id,data,report);
+    if(result.updates){
+      Object.assign(data,result.updates);
+      if(id==='deadlines')$('hours').value=48;
+      datasets();updateDownload();
     }
-    job.className='notice passed';
-    set('now',id==='simulate'?'24 simulated orders completed':'Check passed');
+    if(!order&&!replay){
+      progress(steps,2,result.title,result.text,1,1,'');
+      set('tally','Complete');await pause(400);
+    }
+    set('now',result.title);set('jobText',result.text);appendLog(result.log);passed=true;
   }catch(e){
-    job.className='notice failed';set('now','This check could not finish');
-    outcome=e.message;log+=e.message;
+    set('now','This check could not finish');
+    set('jobText',id==='features-live'?'Ganache did not complete the audit. Retry or run a signed simulation without the blockchain.':e.message);
+    $('retrySigned').hidden=id!=='features-live';
+    appendLog(e.message);
   }finally{
-    set('jobText',outcome);set('log',log);bar.hidden=true;
+    set('jobTitle',(passed?'Passed · ':'Needs review · ')+tasks[id][0]);set('tally','');
+    bar.hidden=stages.hidden=true;
+    job.className='notice '+(passed?'passed':'failed');
     const entry=el('details');
-    entry.append(el('summary',tasks[id][0]+' · '+date(new Date())),el('p',outcome),el('pre',log));
+    entry.append(el('summary',$('jobTitle').textContent+' · '+date(new Date())),el('p',$('jobText').textContent),el('pre',$('log').textContent));
     if($('history').firstElementChild?.tagName==='P')$('history').replaceChildren();
     $('history').prepend(entry);
-    if($('history').childElementCount>10)$('history').lastElementChild.remove();
-    document.querySelectorAll('#simulate,#jobs button').forEach(b=>b.disabled=false);
+    if($('history').childElementCount>12)$('history').lastElementChild.remove();
+    buttons.forEach(b=>b.disabled=false);
     running=false;
   }
 }
@@ -325,13 +391,17 @@ async function init(){
   $('metrics').replaceChildren(...data.methods.map(m=>line(labels[m.id],(m.accuracy*100).toFixed(2)+'% accuracy · '+m.auc.toFixed(3)+' AUC')));
   const reasons={GR_RECORDED:'Receipt recorded',UNRESOLVED_MISSING_GR:'Unresolved',ITEM_DELETED:'Deleted',REVIEW_RECEIPT_REVERSAL:'Reversal to review',POLICY_WAIVED_GR:'Receipt waived'};
   $('breakdown').replaceChildren(...Object.entries(data.bpi.policyAwareBreakdown).map(([key,value])=>line(reasons[key],fmt(value))));
-  for(const [id,[title,body]] of Object.entries(tasks)){
-    const row=el('div',null,'test'),copy=el('div'),button=el('button',id==='simulate'?'Simulate':'Run check');
-    copy.append(el('strong',title),el('p',body));button.onclick=()=>runTask(id);
+  for(const id of ['features-live','besu','features-check','regression','verify','dashboard']){
+    const [title,body]=tasks[id];
+    const row=el('div',null,'test'),copy=el('div'),button=el('button',id==='besu'?'Replay':'Run test');
+    copy.append(el('strong',title),el('p',body));button.dataset.run=id;
     row.append(copy,button);$('jobs').append(row);
   }
-  $('history').append(el('p','Results from this tab will appear here.'));
-  $('simulate').onclick=()=>runTask('simulate');$('simulate').disabled=false;
+  $('history').append(el('p','Test results will appear here during this session.'));
+  for(const btn of document.querySelectorAll('[data-run]')){
+    btn.disabled=false;
+    btn.onclick=()=>runTask(btn.dataset.run);
+  }
   set('connection','Browser edition');$('connection').className='online';
 }
 init().catch(e=>{set('error',e.message);$('error').hidden=false;set('connection','Unable to load')});
